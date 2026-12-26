@@ -34,17 +34,17 @@ const GALLERY = [
 
 /* خانات العجلة: الوزن = نسبة فرصة الظهور من 100 */
 const PRIZES = [
-  { id: 'p5',    wheel: 'خصم 5%', lines: ['خصم', '5%'],        title: 'خصم 5%',            short: 'خصم 5%',          type: 'percent', value: 5,   weight: 32, prefix: 'MMK5',
+  { id: 'p5',    wheel: 'خصم 5%', lines: ['خصم', '5%'],        title: 'خصم 5%',            short: 'خصم 5%',          type: 'percent', value: 5,   weight: 32, prefix: 'KHYT5',
     note: 'الخصم بيتحسب على سعر القطعة.' },
-  { id: 'p10',   wheel: 'خصم 10%', lines: ['خصم', '10%'],       title: 'خصم 10%',           short: 'خصم 10%',         type: 'percent', value: 10,  weight: 28, prefix: 'MMK10',
+  { id: 'p10',   wheel: 'خصم 10%', lines: ['خصم', '10%'],       title: 'خصم 10%',           short: 'خصم 10%',         type: 'percent', value: 10,  weight: 28, prefix: 'KHYT10',
     note: 'الخصم بيتحسب على سعر القطعة.' },
-  { id: 'p15',   wheel: 'خصم 15%', lines: ['خصم', '15%'],       title: 'خصم 15%',           short: 'خصم 15%',         type: 'percent', value: 15,  weight: 8,  prefix: 'MMK15',
+  { id: 'p15',   wheel: 'خصم 15%', lines: ['خصم', '15%'],       title: 'خصم 15%',           short: 'خصم 15%',         type: 'percent', value: 15,  weight: 8,  prefix: 'KHYT15',
     note: 'أعلى خصم في العجلة، بيتحسب على سعر القطعة.' },
-  { id: 'ship',  wheel: 'شحن مجاني', lines: ['شحن', 'مجاني'],     title: 'شحن مجاني',         short: 'شحن مجاني',       type: 'shipping', value: 0, weight: 12, prefix: 'MMKFREE',
+  { id: 'ship',  wheel: 'شحن مجاني', lines: ['شحن', 'مجاني'],     title: 'شحن مجاني',         short: 'شحن مجاني',       type: 'shipping', value: 0, weight: 12, prefix: 'KHYTFREE',
     note: 'الشحن علينا لأي محافظة، والسعر بيفضل زي ما هو.' },
-  { id: 'socks', wheel: 'هدية شراب', lines: ['هدية', 'شراب'],     title: 'هدية شراب',         short: 'هدية شراب',       type: 'gift',   value: 0,   weight: 12, prefix: 'MMKGIFT',
+  { id: 'socks', wheel: 'هدية شراب', lines: ['هدية', 'شراب'],     title: 'هدية شراب',         short: 'هدية شراب',       type: 'gift',   value: 0,   weight: 12, prefix: 'KHYTGIFT',
     note: 'شراب هدية مع الطلب، والسعر بيفضل زي ما هو.' },
-  { id: 'two',   wheel: 'خصم 100', lines: ['خصم', '100 جنيه'], title: 'خصم 100 جنيه على قطعتين', short: '100 ج × قطعتين', type: 'bundle', value: 100, weight: 8, prefix: 'MMK100',
+  { id: 'two',   wheel: 'خصم 100', lines: ['خصم', '100 جنيه'], title: 'خصم 100 جنيه على قطعتين', short: '100 ج × قطعتين', type: 'bundle', value: 100, weight: 8, prefix: 'KHYT100',
     note: 'بتوفير 100 جنيه لما تاخد قطعتين مع بعض.' }
 ];
 
@@ -331,13 +331,13 @@ function makeCode(prize, phone) {
 /* حفظ النتيجة على الجهاز */
 function savePrize(phone, prizeId, code) {
   try {
-    localStorage.setItem('mmk_prize_' + phone, JSON.stringify({ prizeId, code }));
+    localStorage.setItem('khyt_prize_' + phone, JSON.stringify({ prizeId, code }));
   } catch (e) { /* التخزين مش متاح */ }
 }
 
 function readSaved(phone) {
   try {
-    const raw = localStorage.getItem('mmk_prize_' + phone);
+    const raw = localStorage.getItem('khyt_prize_' + phone);
     return raw ? JSON.parse(raw) : null;
   } catch (e) { return null; }
 }
@@ -519,7 +519,7 @@ function initIntro() {
   introTimers.push(setTimeout(finish, 2520));
 
   // أداة للاختبار: توقف الحركة عند لحظة معينة
-  window.__mmkIntro = {
+  window.__khytIntro = {
     freeze(t) {
       introTimers.forEach(clearTimeout);
       document.body.classList.remove('intro-lock');
@@ -584,7 +584,7 @@ function init() {
   });
 
   // أدوات للاختبار (مش بتظهر للمستخدم)
-  window.__mmk = {
+  window.__khyt = {
     showResult(id) {
       state.prize = PRIZES.find((p) => p.id === id) || PRIZES[0];
       state.code = makeCode(state.prize, '01091830339');
