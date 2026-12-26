@@ -83,7 +83,7 @@ ul{list-style:none;padding:0}
 .hang{
   position:absolute;top:var(--wire-gap);left:50%;width:var(--hang-w);padding:0;border:0;background:none;
   transform-origin:top center;cursor:pointer;
-  transition:transform .3s ease, opacity .3s ease;
+  transition:none;
   will-change:transform;
 }
 .hang__wire{
@@ -96,6 +96,7 @@ ul{list-style:none;padding:0}
   display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;
   border-radius:0;box-shadow:none;
 }
+.hangers.ready .hang{transition:transform .3s ease, opacity .3s ease}
 .hang[aria-pressed="true"] .hang__wire path{stroke:#e8c877}
 .hang:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
 

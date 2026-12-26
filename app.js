@@ -169,8 +169,10 @@ function buildHangers() {
   });
 
   layoutHangers();
+  requestAnimationFrame(() => box.classList.add('ready'));
   window.addEventListener('resize', layoutHangers);
   window.addEventListener('load', layoutHangers);
+  box.querySelectorAll('img').forEach((im) => im.addEventListener('load', layoutHangers, { once: true }));
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(() => {
       const b2 = $('hangers');
