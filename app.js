@@ -14,23 +14,14 @@ const CONFIG = {
 
 /* الألوان: الاسم + كود اللون + صورة اللون */
 const COLORS = [
-  { id: 'black',    name: 'أسود',  hex: '#15151a', image: 'color-black.jpg' },
-  { id: 'burgundy', name: 'نبيتي', hex: '#6b1425', image: 'color-burgundy.jpg' },
-  { id: 'green',    name: 'أخضر',  hex: '#1d5c34', image: 'color-green.jpg' },
-  { id: 'gray',     name: 'رمادي', hex: '#4a4a52', image: 'color-gray.jpg' }
+  { id: 'maroon', name: 'نبيتي', hex: '#6b1425', image: 'maroon.jpg' },
+  { id: 'black',  name: 'أسود',  hex: '#15151a', image: 'black.jpg' },
+  { id: 'green',  name: 'أخضر',  hex: '#1d5c34', image: 'green.jpg' },
+  { id: 'grey',   name: 'رمادي', hex: '#4a4a52', image: 'grey.jpg' },
+  { id: 'white',  name: 'أبيض',  hex: '#eceff2', image: 'white.jpg' }
 ];
 
 const SIZES = ['L', 'XL', 'XXL'];
-
-/* صور المعرض */
-const GALLERY = [
-  { src: 'hero.jpg',           alt: 'الألوان المتاحة من تيشرت دبل سوسته ميلتون قطن' },
-  { src: 'color-burgundy.jpg', alt: 'اللون النبيتي' },
-  { src: 'color-black.jpg',    alt: 'اللون الأسود' },
-  { src: 'color-green.jpg',    alt: 'اللون الأخضر' },
-  { src: 'color-gray.jpg',     alt: 'اللون الرمادي' },
-  { src: 'detail-print.jpg',   alt: 'تفاصيل الطبعة DA HK على الصدر' }
-];
 
 /* خانات العجلة: الوزن = نسبة فرصة الظهور من 100 */
 const PRIZES = [
@@ -99,39 +90,95 @@ function applyPrice() {
 }
 
 /* ============================================================
-   المعرض
+   الشماعة
    ============================================================ */
-let activeThumb = 0;
+const HANG_SCALES = [1, 0.74, 0.74, 0.74, 0.74];
+let lastHangerW = 0;
 
-function buildGallery() {
-  const thumbs = $('thumbs');
-  GALLERY.forEach((item, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'thumb';
-    btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    btn.setAttribute('aria-label', item.alt);
-    btn.innerHTML = `<img src="${item.src}" alt="" loading="lazy" width="72" height="86">`;
-    btn.addEventListener('click', () => selectThumb(i));
-    thumbs.appendChild(btn);
+function layoutHangers() {
+  const box = $('hangers');
+  if (!box) return;
+
+  const W = box.clientWidth || 320;
+  const wide = window.matchMedia('(min-width: 960px)').matches;
+  const GAP = wide ? 18 : 6;
+  const OUTER = wide ? 24 : 10;
+  const n0 = COLORS.length;
+  let sumW = HANG_SCALES[0];
+  for (let k = 1; k <= Math.floor(n0 / 2); k++) sumW += 2 * HANG_SCALES[Math.min(k, HANG_SCALES.length - 1)];
+  const maxBase = wide ? 300 : 170;
+  const base = Math.round(Math.max(58, Math.min((W - 2 * OUTER - GAP * (n0 - 1)) / sumW, maxBase)));
+
+  const imgH = (base * 4) / 3;
+  const wireW = base * 0.32;
+  const wireH = (wireW * 40) / 64;
+  const wireGap = wireH * 0.6;
+  const overlap = wireH * 0.4;
+
+  box.style.setProperty('--hang-w', base + 'px');
+  box.style.setProperty('--wire-w', wireW.toFixed(1) + 'px');
+  box.style.setProperty('--wire-gap', wireGap.toFixed(1) + 'px');
+  box.style.setProperty('--wire-ov', ((overlap / imgH) * 100).toFixed(2) + '%');
+  box.style.height = Math.round(wireGap + imgH) + 'px';
+  lastHangerW = W;
+
+  const offs = [0];
+  let acc = 0;
+  for (let k = 1; k < n0; k++) {
+    const halfPrev = (base * HANG_SCALES[Math.min(k - 1, HANG_SCALES.length - 1)]) / 2;
+    const halfCur = (base * HANG_SCALES[Math.min(k, HANG_SCALES.length - 1)]) / 2;
+    acc += halfPrev + GAP + halfCur;
+    offs.push(acc);
+  }
+
+  const selected = COLORS.findIndex((c) => c.id === state.color.id);
+  [...box.children].forEach((el, i) => {
+    let d = (i - selected + n0) % n0;
+    if (d > Math.floor(n0 / 2)) d -= n0;
+    const pos = Math.min(Math.abs(d), n0 - 1);
+    const sc = HANG_SCALES[Math.min(pos, HANG_SCALES.length - 1)];
+    const x = Math.sign(d) * offs[pos];
+    el.style.setProperty('--ws', (1 / sc).toFixed(3));
+    el.style.transform = `translateX(calc(-50% + ${Math.round(x)}px)) scale(${sc})`;
+    el.style.zIndex = String(10 - pos);
+    el.style.opacity = pos === 0 ? '1' : '0.95';
+    el.setAttribute('aria-pressed', i === selected ? 'true' : 'false');
   });
-  window.__selectThumb = selectThumb;
 }
 
-function selectThumb(i) {
-  const main = $('mainImage');
-  const thumbs = $('thumbs');
-  main.classList.add('is-swapping');
-  const img = new Image();
-  img.onload = img.onerror = () => {
-    main.src = GALLERY[i].src;
-    main.alt = GALLERY[i].alt;
-    main.classList.remove('is-swapping');
-  };
-  img.src = GALLERY[i].src;
-  [...thumbs.children].forEach((el, n) =>
-    el.setAttribute('aria-pressed', n === i ? 'true' : 'false')
-  );
+
+
+function buildHangers() {
+  const box = $('hangers');
+  if (!box) return;
+
+  COLORS.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hang';
+    btn.dataset.id = c.id;
+    btn.setAttribute('aria-label', `اللون ${c.name}`);
+    btn.innerHTML = `
+      <svg class="hang__wire" viewBox="0 0 64 40" aria-hidden="true">
+        <path d="M32 15 V11 a6 6 0 1 1 6 -6"/>
+        <path d="M32 15 L4 38 H60 Z"/>
+      </svg>
+      <img src="${c.image}" alt="تيشرت دبل سوسته ${c.name}" width="720" height="960" loading="eager">`;
+    btn.addEventListener('click', () => selectColor(c));
+    box.appendChild(btn);
+  });
+
+  layoutHangers();
+  window.addEventListener('resize', layoutHangers);
+  window.addEventListener('load', layoutHangers);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => {
+      const b2 = $('hangers');
+      if (b2 && b2.clientWidth && Math.abs(b2.clientWidth - lastHangerW) > 1) layoutHangers();
+    });
+    ro.observe(box);
+    ro.observe(document.body);
+  }
 }
 
 /* ============================================================
@@ -148,23 +195,21 @@ function buildColors() {
     btn.setAttribute('aria-checked', c.id === state.color.id ? 'true' : 'false');
     btn.setAttribute('aria-label', c.name);
     btn.title = c.name;
-    btn.addEventListener('click', () => selectColor(c, true));
+    btn.addEventListener('click', () => selectColor(c));
     box.appendChild(btn);
   });
 }
 
-function selectColor(c, changeImage) {
+function selectColor(c) {
   state.color = c;
   [...$('colors').children].forEach((el) =>
     el.setAttribute('aria-checked', el.getAttribute('aria-label') === c.name ? 'true' : 'false')
   );
   $('colorLabel').textContent = c.name;
   $('sumColor').textContent = c.name;
-
-  if (changeImage) {
-    const idx = GALLERY.findIndex((g) => g.src === c.image);
-    if (idx > -1 && window.__selectThumb) window.__selectThumb(idx);
-  }
+  const nameEl = $('hangerName');
+  if (nameEl) nameEl.textContent = c.name;
+  layoutHangers();
 }
 
 function buildSizes() {
@@ -541,14 +586,14 @@ function initIntro() {
 function init() {
   initIntro();
   applyPrice();
-  buildGallery();
+  buildHangers();
   buildColors();
   buildSizes();
   buildCities();
   buildWheel();
 
-  // اللون الافتراضي من غير ما يغيّر صورة الغلاف
-  selectColor(state.color, false);
+  // اللون الافتراضي
+  selectColor(state.color);
 
   $('orderForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -592,6 +637,7 @@ function init() {
       openModal();
     },
     applyPrize,
+    selectColor,
     state
   };
 }
